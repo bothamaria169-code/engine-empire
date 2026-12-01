@@ -6,7 +6,8 @@ require_once dirname(__DIR__) . '/includes/ai.php';
 
 const PLAIN = ['whatsapp_number', 'contact_email', 'business_name', 'business_address', 'business_phone', 'business_email', 'vat_number', 'company_reg', 'vat_rate',
     'bank_name', 'bank_account_name', 'bank_account_no', 'bank_account_type', 'bank_branch_code', 'quote_prefix', 'invoice_prefix', 'quote_validity_days', 'payment_terms_days',
-    'quote_terms', 'invoice_terms', 'smtp_host', 'smtp_port', 'smtp_user', 'groq_model', 'ai_monthly_limit', 'ga4_id', 'meta_pixel_id', 'google_site_verification'];
+    'quote_terms', 'invoice_terms', 'smtp_host', 'smtp_port', 'smtp_user', 'groq_model', 'ai_monthly_limit', 'ga4_id', 'meta_pixel_id', 'google_site_verification',
+    'google_ads_id', 'ads_label_lead', 'ads_label_whatsapp', 'ads_label_call', 'ads_lead_value'];
 const SECRET_KEYS = ['groq_api_key', 'smtp_pass'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -117,6 +118,15 @@ adminHead('Settings', 'settings.php');
     <div class="field"><label for="ga4_id">Google Analytics 4 ID</label><input id="ga4_id" name="ga4_id" value="<?= $g('ga4_id') ?>" placeholder="G-XXXXXXXXXX"></div>
     <div class="field"><label for="google_site_verification">Search Console verification code</label><input id="google_site_verification" name="google_site_verification" value="<?= $g('google_site_verification') ?>"></div>
     <div class="field"><label for="meta_pixel_id">Meta Pixel ID</label><input id="meta_pixel_id" name="meta_pixel_id" value="<?= $g('meta_pixel_id') ?>"></div>
+  </div>
+  <h3 style="margin-top:20px">Google Ads conversions</h3>
+  <p style="margin:4px 0 12px;color:var(--text-2);font-size:14px">Google Ads → Goals → Conversions → open each conversion → <b>Tag setup</b> → <b>Install the tag yourself</b>. The tag shows <code>send_to: 'AW-123456789/AbCdEfGh'</code>: the part before the slash is the Ads ID, the part after is the label. Full steps are in the Google Ads guide (GOOGLE-ADS-SETUP.md).</p>
+  <div class="fgrid">
+    <div class="field"><label for="google_ads_id">Google Ads tag ID</label><input id="google_ads_id" name="google_ads_id" value="<?= $g('google_ads_id') ?>" placeholder="AW-123456789"></div>
+    <div class="field"><label for="ads_label_lead">Label: quote form sent</label><input id="ads_label_lead" name="ads_label_lead" value="<?= $g('ads_label_lead') ?>" placeholder="AbCdEfGhIjk"><small>Main conversion. Fires once on the thank-you page.</small></div>
+    <div class="field"><label for="ads_label_whatsapp">Label: WhatsApp tap</label><input id="ads_label_whatsapp" name="ads_label_whatsapp" value="<?= $g('ads_label_whatsapp') ?>"></div>
+    <div class="field"><label for="ads_label_call">Label: phone tap</label><input id="ads_label_call" name="ads_label_call" value="<?= $g('ads_label_call') ?>"></div>
+    <div class="field"><label for="ads_lead_value">Value of one lead (R)</label><input id="ads_lead_value" name="ads_lead_value" type="number" min="0" value="<?= $g('ads_lead_value', '500') ?>"><small>Profit per sale × how many quotes become sales. Google uses it to judge the ads.</small></div>
   </div>
   <p style="margin-top:20px" class="inline-form">
     <button class="btn btn-primary" name="action" value="save"><i class="fa-solid fa-floppy-disk"></i> Save settings</button>

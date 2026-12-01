@@ -20,6 +20,10 @@ A South African shop for tested engines, gearboxes and car parts, with a built-i
 | Quote and invoice logic (numbers, VAT, payments, WhatsApp/email) | `includes/documents.php` |
 | Database tables (created for you on first load) | `database/migrate.php` |
 | First 12 products | `database/seed-products.json` |
+| Google Ads landing pages | `lp.php` → `/lp/engines`, `/lp/gearboxes`, `/lp/truck-engines` (+ `?make=Toyota`) |
+| Thank-you page (lead conversion fires here) | `thank-you.php` |
+| GA4 + Google Ads tags, consent, lead source | `includes/tracking.php`, `assets/js/app.js` |
+| Google Ads pack (keywords, ads, Editor CSV) and setup guide | `docs/google-ads/`, `docs/GOOGLE-ADS-SETUP.md` |
 | Daily housekeeping | `cron.php` |
 | Colours, fonts, components | `assets/css/style.css` (`--brand` is the only colour to change) |
 | Quote / invoice sheet design | `assets/css/doc.css` |
@@ -58,6 +62,8 @@ Full click-by-click steps are in **[docs/SETUP-GUIDE.md](docs/SETUP-GUIDE.md)**.
 ## After deploying: switch things on
 
 Open **Admin → Settings** and fill in, in this order: **Business details**, **Banking details**, **Email**, **Contact (WhatsApp)**. Quotes and invoices print without an address or bank details until you do.
+
+To run Google Ads, follow **`docs/GOOGLE-ADS-SETUP.md`** step by step. It covers GA4, the Ads account, conversions (Admin → Settings → Google Ads conversions) and the campaign.
 
 ## Troubleshooting
 

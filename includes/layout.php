@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/catalog.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/tracking.php';
 
 /** <head> shared by every page. $o: canonical, image, schema (array), bodyClass, css, ogType, noindex */
 function pageHead(string $title, string $desc, array $o = []): void
@@ -10,7 +11,6 @@ function pageHead(string $title, string $desc, array $o = []): void
     startAppSession();
     $canonical = $o['canonical'] ?? APP_URL . '/';
     $image = $o['image'] ?? APP_URL . '/assets/img/og.png';
-    $ga = get_setting('ga4_id');
     $pixel = get_setting('meta_pixel_id');
     ?>
 <!doctype html>
@@ -41,10 +41,7 @@ function pageHead(string $title, string $desc, array $o = []): void
 <link rel="stylesheet" href="<?= e(asset('assets/css/style.css')) ?>">
 <?php foreach ($o['css'] ?? [] as $c): ?><link rel="stylesheet" href="<?= e(asset($c)) ?>"><?php endforeach; ?>
 <?php foreach ($o['schema'] ?? [] as $s): ?><script type="application/ld+json"><?= json_encode($s, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script><?php endforeach; ?>
-<?php if ($ga && !IS_LOCAL): ?>
-<script async src="https://www.googletagmanager.com/gtag/js?id=<?= e($ga) ?>"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',<?= json_encode($ga) ?>);</script>
-<?php endif; ?>
+<?php trackingHead(); ?>
 <?php if ($pixel && !IS_LOCAL): ?>
 <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',<?= json_encode($pixel) ?>);fbq('track','PageView');</script>
 <?php endif; ?>
@@ -55,8 +52,14 @@ function pageHead(string $title, string $desc, array $o = []): void
 
 function pageFoot(bool $appJs = true): void
 {
-    $cfg = ['base' => APP_URL, 'whatsapp' => whatsappLink()];
+    $cfg = ['base' => APP_URL, 'whatsapp' => whatsappLink(), 'track' => trackingOn() ? trackingConfig() : null];
     ?>
+<?php if (trackingOn()): ?>
+<div class="consent glass" data-consent hidden role="dialog" aria-label="Cookies">
+  <p>We use cookies from Google to see which adverts and pages help customers find us. <a href="<?= e(APP_URL) ?>/privacy.php">Privacy policy</a></p>
+  <div><button class="btn btn-ghost btn-sm" data-consent-no>No thanks</button> <button class="btn btn-primary btn-sm" data-consent-yes>Accept</button></div>
+</div>
+<?php endif; ?>
 <script>window.EE = Object.assign(window.EE || {}, <?= json_encode($cfg, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>);</script>
 <?php if ($appJs): ?><script src="<?= e(asset('assets/js/app.js')) ?>" defer></script><?php endif; ?>
 </body>

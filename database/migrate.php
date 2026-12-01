@@ -6,7 +6,7 @@ declare(strict_types=1);
  * after a deploy, seeds the admin and the first catalogue.
  * No MySQL 8 reserved words as names (e.g. `condition` → `grade`).
  */
-const SCHEMA_VERSION = '2026-11-21.2';
+const SCHEMA_VERSION = '2026-12-01.1';
 
 function runMigrations(PDO $db): void
 {
@@ -258,6 +258,12 @@ function upgradeSchema(PDO $db): void
     $db->exec("UPDATE users SET email_verified_at = COALESCE(email_verified_at, NOW()) WHERE role IN ('admin','staff')");
     if (!columnExists($db, 'documents', 'user_id')) {
         $db->exec('ALTER TABLE documents ADD COLUMN user_id INT UNSIGNED NULL, ADD INDEX (user_id)');
+    }
+    // Google Ads: where each lead came from (SEODNA §3)
+    foreach (['gclid' => 'VARCHAR(200) NULL', 'gbraid' => 'VARCHAR(200) NULL', 'wbraid' => 'VARCHAR(200) NULL', 'utm_source' => 'VARCHAR(80) NULL',
+        'utm_medium' => 'VARCHAR(80) NULL', 'utm_campaign' => 'VARCHAR(120) NULL', 'utm_term' => 'VARCHAR(160) NULL',
+        'landing_page' => 'VARCHAR(300) NULL', 'referrer' => 'VARCHAR(300) NULL'] as $col => $ddl) {
+        if (!columnExists($db, 'enquiries', $col)) $db->exec("ALTER TABLE enquiries ADD COLUMN {$col} {$ddl}");
     }
     $db->exec("ALTER TABLE documents MODIFY status ENUM('draft','sent','accepted','declined','invoiced','part_paid','paid','cancelled') NOT NULL DEFAULT 'draft'");
     $db->exec("UPDATE documents q SET q.status = 'invoiced' WHERE q.doc_type = 'quote' AND q.status = 'accepted' AND EXISTS (SELECT 1 FROM (SELECT converted_from FROM documents WHERE converted_from IS NOT NULL AND status <> 'cancelled') i WHERE i.converted_from = q.id)");

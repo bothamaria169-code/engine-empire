@@ -21,7 +21,7 @@ simpleTop();
   <h2>Who we share it with</h2>
   <p>Only the parties needed to help you: the courier that delivers your order, our hosting provider,.</p>
   <h2>Cookies and analytics</h2>
-  <p>We use one essential session cookie. If we switch on Google Analytics or the Meta Pixel, they measure visits and advertising results.</p>
+  <p>We use one essential session cookie. We also use Google Analytics and Google Ads to see which pages and adverts help customers find us, but only after you click <b>Accept</b> on the cookie bar. If you click <b>No thanks</b>, Google receives no cookies from us. When you send a quote request, we save which advert or website sent you (for example a Google Ads click reference) with your request, so we know which adverts work. If you accepted cookies, Google may receive a scrambled (hashed) copy of your email or phone number to match your request to the advert you clicked. It cannot read the original.</p>
   <h2>How long we keep it</h2>
   <p>Enquiries and orders are kept for as long as needed for the sale and for our tax and record-keeping duties. </p>
   <h2>Your rights</h2>

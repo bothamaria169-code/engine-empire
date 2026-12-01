@@ -23,6 +23,9 @@ DirectoryIndex index.php
   RewriteRule ^(config|includes|database|docs|\.git|\.claude)(/|$) - [F,L]
 
   RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+  # Google Ads landing pages: /lp/engines, /lp/gearboxes, /lp/truck-engines
+  RewriteRule ^lp/([a-z-]+)/?$ lp.php?s=$1 [L,QSA]
 </IfModule>
 
 # Dumps, notes and anything that looks like a credential note

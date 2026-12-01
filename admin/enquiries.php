@@ -32,7 +32,11 @@ adminHead('Enquiries', 'enquiries.php', $tabs);
     $digits = preg_replace('/\D/', '', $r['phone']);
     if (str_starts_with($digits, '0')) $digits = '27' . substr($digits, 1); ?>
 <tr>
-  <td data-label="Ref"><span><b>EE-<?= str_pad((string) $r['id'], 5, '0', STR_PAD_LEFT) ?></b><small><?= e(date('j M Y H:i', strtotime($r['created_at']))) ?></small></span></td>
+  <td data-label="Ref"><span><b>EE-<?= str_pad((string) $r['id'], 5, '0', STR_PAD_LEFT) ?></b><small><?= e(date('j M Y H:i', strtotime($r['created_at']))) ?></small>
+    <?php $src = (string) ($r['source'] ?? 'web'); ?>
+    <small><?= $src === 'google_ads' ? pill('Google Ads', 'ok') : e('From: ' . str_replace('_', ' ', $src)) ?></small>
+    <?php if (!empty($r['utm_term'])): ?><small>Search: “<?= e($r['utm_term']) ?>”</small><?php endif; ?>
+    <?php if (!empty($r['landing_page'])): ?><small>Landed on <?= e($r['landing_page']) ?></small><?php endif; ?></span></td>
   <td data-label="Customer"><span><b><?= e($r['customer_name']) ?></b>
     <small><a href="tel:<?= e($r['phone']) ?>"><?= e($r['phone']) ?></a> · <a href="https://wa.me/<?= e($digits) ?>" target="_blank" rel="noopener">WhatsApp</a></small>
     <?php if ($r['area']): ?><small><?= e($r['area']) ?></small><?php endif; ?></span></td>

@@ -257,3 +257,27 @@ button { cursor:pointer; }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
 }
+
+/* ── Cookie bar (Consent Mode v2) ── */
+.consent { position:fixed; left:16px; right:88px; bottom:calc(16px + env(safe-area-inset-bottom)); max-width:560px; z-index:70; padding:14px 16px; border-radius:var(--r); display:flex; gap:12px; align-items:center; flex-wrap:wrap; font-size:14px; box-shadow:0 12px 32px rgba(0,0,0,.18); }
+.consent p { flex:1 1 240px; margin:0; color:var(--text-2); }
+.consent[hidden] { display:none; }
+
+/* ── Google Ads landing pages (/lp/…) ── */
+.lp-top .top-in { justify-content:space-between; }
+.lp-proof { list-style:none; padding:0; margin:24px 0 0; display:grid; gap:10px; font-weight:600; }
+.lp-proof i { color:var(--mint); width:22px; margin-right:6px; }
+.lp-form { border-radius:var(--r-xl); }
+.brands a.on { border-color:var(--brand); color:var(--brand-600); }
+.lp-foot { padding-block:24px; }
+.lp-bar { display:none; }
+@media (max-width: 760px) {
+  .lp .wa-float { display:none; }
+  .lp-bar { display:grid; grid-template-columns:repeat(auto-fit,minmax(0,1fr)); position:fixed; inset:auto 0 0 0; z-index:65; background:var(--surface); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
+  .lp-bar a { display:flex; gap:8px; align-items:center; justify-content:center; min-height:56px; font-weight:700; color:var(--text); text-decoration:none; }
+  .lp-bar a.wa { background:#0f7a41; color:#fff; }
+  .lp-bar a.q { background:var(--brand); color:#fff; }
+  .lp main { padding-bottom:56px; }
+  .lp .consent { right:16px; bottom:calc(72px + env(safe-area-inset-bottom)); }
+  .lp-top .top-actions .btn span { display:none; }
+}
