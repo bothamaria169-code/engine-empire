@@ -6,7 +6,7 @@ declare(strict_types=1);
  * after a deploy, seeds the admin and the first catalogue.
  * No MySQL 8 reserved words as names (e.g. `condition` → `grade`).
  */
-const SCHEMA_VERSION = '2026-12-15.1';
+const SCHEMA_VERSION = '2026-12-15.2';
 
 function runMigrations(PDO $db): void
 {
@@ -212,6 +212,7 @@ function runMigrations(PDO $db): void
         seedAdmin($db);
         seedProducts($db);
         seedSupplierStock($db);
+        applyCatalogueMarkup($db);
         seedSettings($db);
 
         $db->prepare("REPLACE INTO app_settings (k, v) VALUES ('schema_version', ?)")->execute([SCHEMA_VERSION]);
@@ -345,5 +346,36 @@ function seedSupplierStock(PDO $db): void
         $added += $p->rowCount();
     }
     $db->prepare("REPLACE INTO app_settings (k, v) VALUES ('catalogue_import_2', ?)")->execute([date('c') . ' (' . $added . ' added)']);
+    $db->commit();
+}
+
+/**
+ * The supplier listings were imported at the price those sites show the public.
+ * Engine Empire sells them 10% higher, so seed-products-2.json carries both figures:
+ * "src_price" (what they listed) and "price" (ours).
+ *
+ * A site that imported before the markup existed still holds the old figure, so this
+ * lifts those rows once. It only touches a row whose price is still exactly the
+ * imported one: anything the owner has repriced in Admin → Products is left alone.
+ */
+function applyCatalogueMarkup(PDO $db): void
+{
+    if ($db->query("SELECT v FROM app_settings WHERE k = 'catalogue_markup_1'")->fetchColumn()) return;
+    $file = __DIR__ . '/seed-products-2.json';
+    if (!is_file($file)) return;
+    $items = json_decode((string) file_get_contents($file), true) ?: [];
+    if (!$items) return;
+
+    $up = $db->prepare('UPDATE products SET price = ? WHERE slug = ? AND price = ?');
+    $db->beginTransaction();
+    $lifted = 0;
+    foreach ($items as $it) {
+        $src = (float) ($it['src_price'] ?? 0);
+        $new = (float) ($it['price'] ?? 0);
+        if ($src <= 0 || $new <= $src) continue;
+        $up->execute([$new, $it['slug'], $src]);
+        $lifted += $up->rowCount();
+    }
+    $db->prepare("REPLACE INTO app_settings (k, v) VALUES ('catalogue_markup_1', ?)")->execute([date('c') . ' (' . $lifted . ' repriced)']);
     $db->commit();
 }
