@@ -21,7 +21,7 @@ $url = function (array $over = []) use ($f): string {
     $q = array_filter(array_merge($f, ['page' => ''], $over), fn($v) => $v !== '' && $v !== null);
     return APP_URL . '/shop.php' . ($q ? '?' . http_build_query($q) : '');
 };
-$heading = $f['category'] ? CATEGORIES[$f['category']] . 's' : ($f['make'] ?: 'All engines, gearboxes & parts');
+$heading = $f['category'] ? (CATEGORY_PLURALS[$f['category']] ?? CATEGORIES[$f['category']]) : ($f['make'] ?: 'All engines, gearboxes & parts');
 $title = ($f['category'] || $f['make'] ? $heading . ' for sale' : 'Shop engines, gearboxes & car parts') . ' — ' . APP_NAME;
 
 pageHead($title, 'Browse tested engines, gearboxes and car parts in stock. Request a quote and we confirm fitment before you pay.',

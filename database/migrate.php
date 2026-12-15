@@ -6,7 +6,7 @@ declare(strict_types=1);
  * after a deploy, seeds the admin and the first catalogue.
  * No MySQL 8 reserved words as names (e.g. `condition` → `grade`).
  */
-const SCHEMA_VERSION = '2026-12-01.1';
+const SCHEMA_VERSION = '2026-12-15.1';
 
 function runMigrations(PDO $db): void
 {
@@ -211,6 +211,7 @@ function runMigrations(PDO $db): void
         upgradeSchema($db);
         seedAdmin($db);
         seedProducts($db);
+        seedSupplierStock($db);
         seedSettings($db);
 
         $db->prepare("REPLACE INTO app_settings (k, v) VALUES ('schema_version', ?)")->execute([SCHEMA_VERSION]);
@@ -243,6 +244,11 @@ function columnExists(PDO $db, string $table, string $col): bool
 /** Brings databases created by earlier versions up to date (customer accounts, quote status "invoiced"). */
 function upgradeSchema(PDO $db): void
 {
+    // The landline is the number to call; the cell is for WhatsApp. Fix installs seeded with the cell in both.
+    try {
+        $db->exec("UPDATE app_settings SET v = '041 516 0013' WHERE k = 'business_phone' AND v IN ('+27 67 319 2682', '+27673192682', '067 319 2682', '0673192682')");
+    } catch (Throwable) {
+    }
     // The site's address is info@engine-empire.co.za: fix settings saved with the earlier placeholder addresses.
     try {
         $db->exec("UPDATE app_settings SET v = 'info@engine-empire.co.za' WHERE k IN ('contact_email','business_email') AND v IN ('admin@engine-empire.co.za','admin@engineempire.co.za','info@engineempire.co.za')");
@@ -306,7 +312,38 @@ function seedSettings(PDO $db): void
 {
     $ins = $db->prepare('INSERT IGNORE INTO app_settings (k, v) VALUES (?, ?)');
     foreach ([
-        'whatsapp_number' => '+27673192682', 'business_phone' => '+27 67 319 2682',
+        'whatsapp_number' => '067 319 2682', 'business_phone' => '041 516 0013',
         'contact_email' => 'info@engine-empire.co.za', 'business_email' => 'info@engine-empire.co.za',
+        'business_name' => 'Engine Empire', 'business_address' => '1 Woodpecker Street, Cotswold, Gqeberha, 6045',
     ] as $k => $v) $ins->execute([$k, $v]);
+}
+
+/**
+ * Second catalogue import (database/seed-products-2.json): engines, gearboxes, sub assemblies
+ * and parts collected from our suppliers' public price lists, with their prices.
+ * Adds only: a slug already in the table is skipped, and nothing is ever deleted or overwritten,
+ * so products the owner added or edited by hand are left exactly as they are.
+ */
+function seedSupplierStock(PDO $db): void
+{
+    if ($db->query("SELECT v FROM app_settings WHERE k = 'catalogue_import_2'")->fetchColumn()) return;
+    $file = __DIR__ . '/seed-products-2.json';
+    if (!is_file($file)) return;
+    $items = json_decode((string) file_get_contents($file), true) ?: [];
+    if (!$items) return;
+
+    $have = array_flip($db->query('SELECT slug FROM products')->fetchAll(PDO::FETCH_COLUMN));
+    $p = $db->prepare("INSERT IGNORE INTO products (slug, title, make, model, engine_code, capacity, fuel, category, grade, warranty, description, part_number, price, year_from, stock_status, stock_checked_at)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+    $db->beginTransaction();
+    $added = 0;
+    foreach ($items as $it) {
+        if (isset($have[$it['slug']])) continue;
+        $p->execute([$it['slug'], $it['title'], $it['make'], $it['model'], $it['code'] ?? null, $it['cap'] ?? null, $it['fuel'] ?? null,
+                     $it['category'], $it['grade'] ?? null, $it['warranty'] ?? null, $it['desc'] ?? null, $it['part'] ?? null,
+                     $it['price'] ?? null, $it['year'] ?? null, $it['stock'] ?? 'available']);
+        $added += $p->rowCount();
+    }
+    $db->prepare("REPLACE INTO app_settings (k, v) VALUES ('catalogue_import_2', ?)")->execute([date('c') . ' (' . $added . ' added)']);
+    $db->commit();
 }

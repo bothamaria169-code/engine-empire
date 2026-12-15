@@ -89,6 +89,13 @@ function coverOf(array $p): ?string
     return null;
 }
 
+/** Stand-in picture for a product whose photos are still being taken. */
+function placeholderFor(string $category): string
+{
+    $file = 'assets/img/ph-' . $category . '.svg';
+    return is_file(BASE_DIR . '/' . $file) ? $file : 'assets/img/placeholder.svg';
+}
+
 /** Safe public shape of a product (no supplier data). */
 function productPublic(array $p): array
 {
@@ -115,7 +122,7 @@ function productPublic(array $p): array
         'hasPrice' => $p['price'] !== null && (float) $p['price'] > 0,
         'stock'    => STOCK[$p['stock_status']] ?? $p['stock_status'],
         'reserved' => $p['stock_status'] === 'reserved',
-        'thumb'    => $cover ? APP_URL . '/' . thumbOf($cover) : APP_URL . '/assets/img/placeholder.svg',
+        'thumb'    => APP_URL . '/' . ($cover ? thumbOf($cover) : placeholderFor($p['category'])),
         'images'   => array_values(array_map(fn($m) => ['src' => APP_URL . '/' . $m['path'], 'thumb' => APP_URL . '/' . thumbOf($m['path'])],
                         array_filter($p['media'], fn($m) => $m['media_kind'] === 'image'))),
         'videos'   => array_values(array_map(fn($m) => ['src' => APP_URL . '/' . $m['path'], 'poster' => $m['poster'] ? APP_URL . '/' . thumbOf($m['poster']) : ''],

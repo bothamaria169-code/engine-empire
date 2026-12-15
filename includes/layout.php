@@ -111,12 +111,16 @@ function siteHeader(string $active = ''): void
     <a class="brand" href="<?= e(APP_URL) ?>/"><?= brandMark() ?><span><?= e(APP_NAME) ?></span></a>
     <nav class="nav" id="nav" aria-label="Main">
       <?php foreach (NAV as $file => $label): ?><a href="<?= e(APP_URL . '/' . ($file === 'index.php' ? '' : $file)) ?>" class="<?= $active === $file ? 'on' : '' ?>"><?= e($label) ?></a><?php endforeach; ?>
+      <?php $me = currentUser(); ?>
+      <a class="only-xs" href="<?= e(APP_URL . '/' . ($me ? homeFor($me) : 'login.php')) ?>"><?= $me ? (isStaff($me) ? 'Admin' : 'My account') : 'Sign in' ?></a>
+      <a class="only-xs" href="<?= e(APP_URL) ?>/contact.php">Get a quote</a>
     </nav>
     <div class="top-actions">
-      <?php if ($phone): ?><a class="btn btn-ghost btn-sm" href="tel:<?= e(preg_replace('/[^\d+]/', '', $phone)) ?>"><i class="fa-solid fa-phone"></i> <span><?= e($phone) ?></span></a><?php endif; ?>
+      <?php if ($phone): ?><a class="btn btn-ghost btn-sm" href="<?= e(telHref($phone)) ?>"><i class="fa-solid fa-phone"></i> <span><?= e(prettyPhone($phone)) ?></span></a><?php endif; ?>
+      <?php if ($wa = whatsappLink('Hi, I need a quote.')): ?><a class="btn btn-wa btn-sm" href="<?= e($wa) ?>" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> <span>WhatsApp</span></a><?php endif; ?>
       <?php $who = currentUser(); ?>
-      <a class="btn btn-ghost btn-sm" href="<?= e(APP_URL . '/' . ($who ? homeFor($who) : 'login.php')) ?>"><i class="fa-solid fa-user"></i> <span><?= $who ? (isStaff($who) ? 'Admin' : 'My account') : 'Sign in' ?></span></a>
-      <a class="btn btn-primary btn-sm" href="<?= e(APP_URL) ?>/contact.php"><i class="fa-solid fa-file-invoice"></i> <span>Get a quote</span></a>
+      <a class="btn btn-ghost btn-sm hide-xs" href="<?= e(APP_URL . '/' . ($who ? homeFor($who) : 'login.php')) ?>"><i class="fa-solid fa-user"></i> <span><?= $who ? (isStaff($who) ? 'Admin' : 'My account') : 'Sign in' ?></span></a>
+      <a class="btn btn-primary btn-sm hide-xs" href="<?= e(APP_URL) ?>/contact.php"><i class="fa-solid fa-file-invoice"></i> <span>Get a quote</span></a>
       <button class="icon-btn" data-theme-toggle aria-label="Switch light / dark theme"><i class="fa-solid fa-circle-half-stroke"></i></button>
       <button class="icon-btn menu-btn" data-menu aria-label="Menu" aria-controls="nav" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
     </div>
@@ -143,14 +147,27 @@ function siteFooter(): void
         <li><a href="<?= e(APP_URL) ?>/about.php">About us</a></li><li><a href="<?= e(APP_URL) ?>/contact.php">Contact</a></li>
         <li><a href="<?= e(APP_URL) ?>/privacy.php">Privacy</a></li><li><a href="<?= e(APP_URL) ?>/terms.php">Terms</a></li><li><a href="<?= e(APP_URL) ?>/login.php">Sign in</a></li><li><a href="<?= e(APP_URL) ?>/register.php">Create an account</a></li></ul></div>
       <div><h3>Contact</h3><ul>
-        <?php if ($phone): ?><li><i class="fa-solid fa-phone"></i> <a href="tel:<?= e(preg_replace('/[^\d+]/', '', $phone)) ?>"><?= e($phone) ?></a></li><?php endif; ?>
+        <?php if ($phone): ?><li><i class="fa-solid fa-phone"></i> <a href="<?= e(telHref($phone)) ?>"><?= e(prettyPhone($phone)) ?></a></li><?php endif; ?>
+        <?php if ($wa && ($waNo = whatsappNumber())): ?><li><i class="fa-brands fa-whatsapp"></i> <a href="<?= e($wa) ?>" target="_blank" rel="noopener"><?= e($waNo) ?> (WhatsApp)</a></li><?php endif; ?>
         <li><i class="fa-solid fa-envelope"></i> <a href="mailto:<?= e($mail) ?>"><?= e($mail) ?></a></li>
         <?php if ($addr): ?><li><i class="fa-solid fa-location-dot"></i> <?= e($addr) ?></li><?php endif; ?></ul></div>
     </div>
     <div class="foot-bar"><span>© <?= date('Y') ?> <?= e(APP_NAME) ?>. All rights reserved.</span><span>Prices exclude delivery unless quoted. Stock changes daily.</span></div>
   </div>
 </footer>
-<?php if ($wa): ?><a class="wa-float" href="<?= e($wa) ?>" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a><?php endif; ?>
+<?php waFloat(); ?>
+<?php
+}
+
+/** Floating WhatsApp button, bottom right. Hidden when no number is set in Admin → Settings. */
+function waFloat(string $text = 'Hi, I need a quote.'): void
+{
+    $wa = whatsappLink($text);
+    if ($wa === '') return;
+    ?>
+<a class="wa-float" href="<?= e($wa) ?>" target="_blank" rel="noopener" aria-label="Chat to us on WhatsApp">
+  <i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span class="wa-float-label">Chat on WhatsApp</span>
+</a>
 <?php
 }
 

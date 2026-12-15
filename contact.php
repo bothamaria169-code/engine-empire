@@ -13,12 +13,12 @@ siteHeader('contact.php');
 ?>
 <main id="main" class="page">
   <div class="page-head"><h1>Contact us &amp; get a quote</h1><p>Fill in the form, or reach us directly. We confirm fitment before you pay.</p></div>
-  <div class="cta-in" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)">
-    <div class="glass feat" style="align-self:start">
+  <div class="cta-in cta-contact">
+    <div class="glass feat cta-contact-card">
       <h3>Reach us directly</h3>
       <ul style="list-style:none;padding:0;margin:16px 0 0;display:grid;gap:14px">
-        <?php if ($phone): ?><li><i class="fa-solid fa-phone"></i> <a href="tel:<?= e(preg_replace('/[^\d+]/', '', $phone)) ?>"><?= e($phone) ?></a></li><?php endif; ?>
-        <?php if ($wa): ?><li><i class="fa-brands fa-whatsapp"></i> <a href="<?= e($wa) ?>" target="_blank" rel="noopener">Chat on WhatsApp</a></li><?php endif; ?>
+        <?php if ($phone): ?><li><i class="fa-solid fa-phone"></i> <a href="<?= e(telHref($phone)) ?>"><?= e(prettyPhone($phone)) ?></a><br><small>Landline — Mon to Sat, shop hours</small></li><?php endif; ?>
+        <?php if ($wa): ?><li><i class="fa-brands fa-whatsapp"></i> <a href="<?= e($wa) ?>" target="_blank" rel="noopener"><?= e(whatsappNumber() ?: 'Chat on WhatsApp') ?></a><br><small>WhatsApp — send a photo of your engine number</small></li><?php endif; ?>
         <li><i class="fa-solid fa-envelope"></i> <a href="mailto:<?= e($mail) ?>"><?= e($mail) ?></a></li>
         <?php if ($addr): ?><li><i class="fa-solid fa-location-dot"></i> <?= e($addr) ?></li><?php endif; ?>
         <li><i class="fa-solid fa-clock"></i> Mon–Fri 08:00–17:00 · Sat 08:00–13:00</li>

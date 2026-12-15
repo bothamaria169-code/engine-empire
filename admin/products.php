@@ -133,11 +133,48 @@ document.getElementById('ai-btn').addEventListener('click', async function () {
 }
 
 // ── List ──────────────────────────────────────────────────
-$rows = withMedia($db->query('SELECT * FROM products ORDER BY make, model, category, id')->fetchAll());
+// The catalogue runs to thousands of rows, so the list searches and pages.
+const ADMIN_PER_PAGE = 50;
+$q    = trim((string) ($_GET['q'] ?? ''));
+$cat  = (string) ($_GET['category'] ?? '');
+$stock = (string) ($_GET['stock'] ?? '');
+$page = max(1, (int) ($_GET['page'] ?? 1));
+
+$where = [];
+$args  = [];
+foreach (array_slice(preg_split('/\s+/', $q) ?: [], 0, 5) as $w) {
+    if ($w === '') continue;
+    $where[] = "CONCAT_WS(' ', title, make, model, engine_code, capacity, part_number) LIKE ?";
+    $args[]  = '%' . $w . '%';
+}
+if (isset(CATEGORIES[$cat])) { $where[] = 'category = ?'; $args[] = $cat; }
+if (isset(STOCK[$stock]))    { $where[] = 'stock_status = ?'; $args[] = $stock; }
+$sql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+
+$count = $db->prepare('SELECT COUNT(*) FROM products' . $sql);
+$count->execute($args);
+$total = (int) $count->fetchColumn();
+$pages = max(1, (int) ceil($total / ADMIN_PER_PAGE));
+$page  = min($page, $pages);
+
+$list = $db->prepare('SELECT * FROM products' . $sql . ' ORDER BY make, model, category, id LIMIT ' . ADMIN_PER_PAGE . ' OFFSET ' . ($page - 1) * ADMIN_PER_PAGE);
+$list->execute($args);
+$rows = withMedia($list->fetchAll());
+$link = function (int $p) use ($q, $cat, $stock): string {
+    return 'products.php?' . http_build_query(array_filter(['q' => $q, 'category' => $cat, 'stock' => $stock, 'page' => $p > 1 ? $p : null]));
+};
 adminHead('Products', 'products.php', '<a class="btn btn-primary btn-sm" href="products.php?new=1"><i class="fa-solid fa-plus"></i> Add a product</a>');
 ?>
 <section class="card glass">
-<?php if (!$rows): ?><p>No products yet. Click <b>Add a product</b>.</p><?php else: ?>
+<form method="get" class="inline-form" style="margin-bottom:16px;flex-wrap:wrap">
+  <input name="q" value="<?= e($q) ?>" placeholder="Search title, make, engine code…" aria-label="Search products" style="min-width:220px">
+  <select name="category" aria-label="Category"><option value="">Every category</option><?php foreach (CATEGORIES as $k => $l): ?><option value="<?= e($k) ?>"<?= $k === $cat ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select>
+  <select name="stock" aria-label="Stock status"><option value="">Every status</option><?php foreach (STOCK as $k => $l): ?><option value="<?= e($k) ?>"<?= $k === $stock ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select>
+  <button class="btn btn-ghost btn-sm">Search</button>
+  <?php if ($q !== '' || $cat !== '' || $stock !== ''): ?><a class="btn btn-ghost btn-sm" href="products.php">Clear</a><?php endif; ?>
+  <span style="margin-left:auto;align-self:center"><?= number_format($total) ?> product<?= $total === 1 ? '' : 's' ?> · page <?= $page ?> of <?= $pages ?></span>
+</form>
+<?php if (!$rows): ?><p><?= $total === 0 && $q === '' && $cat === '' && $stock === '' ? 'No products yet. Click <b>Add a product</b>.' : 'Nothing matches that search.' ?></p><?php else: ?>
 <table class="tbl"><thead><tr><th></th><th>Product</th><th>Engine</th><th>Media</th><th>Views</th><th>Price &amp; status</th><th></th></tr></thead><tbody>
 <?php foreach ($rows as $r): $cover = coverOf($r); ?>
 <tr>
@@ -154,6 +191,13 @@ adminHead('Products', 'products.php', '<a class="btn btn-primary btn-sm" href="p
 </tr>
 <?php endforeach; ?>
 </tbody></table>
+<?php if ($pages > 1): ?>
+<nav class="pager" aria-label="Pages">
+  <?php if ($page > 1): ?><a class="btn btn-ghost btn-sm" href="<?= e($link($page - 1)) ?>">← Previous</a><?php endif; ?>
+  <span>Page <?= $page ?> of <?= $pages ?></span>
+  <?php if ($page < $pages): ?><a class="btn btn-ghost btn-sm" href="<?= e($link($page + 1)) ?>">Next →</a><?php endif; ?>
+</nav>
+<?php endif; ?>
 <?php endif; ?>
 </section>
 <?php adminFoot();

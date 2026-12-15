@@ -145,6 +145,8 @@ pageHead($make ? "{$make} " . ucwords($L['noun']) . ' for Sale | ' . APP_NAME : 
   <span><a href="<?= e(APP_URL) ?>/">Main website</a> · <a href="<?= e(APP_URL) ?>/privacy.php">Privacy</a> · <a href="<?= e(APP_URL) ?>/terms.php">Terms</a></span>
 </div></footer>
 
+<?php waFloat("Hi, I saw your advert. I need a quote."); ?>
+
 <nav class="lp-bar" aria-label="Contact">
   <?php if ($phone): ?><a href="tel:<?= e($tel) ?>"><i class="fa-solid fa-phone"></i> Call</a><?php endif; ?>
   <?php if ($wa): ?><a class="wa" href="<?= e($wa) ?>" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a><?php endif; ?>

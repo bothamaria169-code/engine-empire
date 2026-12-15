@@ -53,6 +53,15 @@ const CATEGORY_ICONS = ['engine' => 'fa-gears', 'gearbox' => 'fa-gear', 'heavy' 
 
 const FUELS = ['' => 'Not applicable', 'petrol' => 'Petrol', 'diesel' => 'Diesel'];
 
+/** Plural of each category, for page headings. */
+const CATEGORY_PLURALS = [
+    'engine' => 'Engines',
+    'gearbox' => 'Gearboxes',
+    'heavy' => 'Truck, bus & industrial engines',
+    'sub_assembly' => 'Sub assemblies',
+    'turbo' => 'Turbos & injectors',
+    'parts' => 'Car parts',
+];
 const GRADES = ['' => 'Condition to confirm', 'new' => 'Brand new', 'reconditioned' => 'Reconditioned', 'used_a' => 'Used — low mileage (grade A)', 'used_b' => 'Used — tested (grade B)', 'used_c' => 'Used — as is (grade C)'];
 
 const DEFAULT_QUOTE_TERMS = 'Prices are in South African rand and exclude delivery unless stated. Stock is reserved only once the quote is accepted and the deposit or full amount is paid. Fitment is confirmed against the vehicle details above.';
@@ -114,6 +123,27 @@ function whatsappLink(string $text = ''): string
     if ($n === '') return '';
     if (str_starts_with($n, '0')) $n = '27' . substr($n, 1);
     return 'https://wa.me/' . $n . ($text !== '' ? '?text=' . rawurlencode($text) : '');
+}
+
+/** The WhatsApp number for display, tidied into the usual SA spacing (empty when none is set). */
+function whatsappNumber(): string
+{
+    return prettyPhone(get_setting('whatsapp_number'));
+}
+
+/** 0821234567, +27821234567 and 27821234567 all read back as "082 123 4567". */
+function prettyPhone(string $number): string
+{
+    $d = preg_replace('/\D/', '', $number);
+    if (str_starts_with($d, '27') && strlen($d) === 11) $d = '0' . substr($d, 2);
+    if (strlen($d) === 10 && str_starts_with($d, '0')) return substr($d, 0, 3) . ' ' . substr($d, 3, 3) . ' ' . substr($d, 6);
+    return trim($number);
+}
+
+/** tel: href for a number typed in any format. */
+function telHref(string $number): string
+{
+    return 'tel:' . preg_replace('/[^\d+]/', '', $number);
 }
 
 function audit(string $action, string $detail = ''): void

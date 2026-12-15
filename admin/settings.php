@@ -64,7 +64,7 @@ adminHead('Settings', 'settings.php');
   <h2>Business details (printed on quotes &amp; invoices)</h2>
   <div class="fgrid">
     <div class="field"><label for="business_name">Business name</label><input id="business_name" name="business_name" value="<?= $g('business_name', APP_NAME) ?>"></div>
-    <div class="field"><label for="business_phone">Phone</label><input id="business_phone" name="business_phone" inputmode="tel" value="<?= $g('business_phone') ?>"></div>
+    <div class="field"><label for="business_phone">Phone (landline)</label><input id="business_phone" name="business_phone" inputmode="tel" value="<?= $g('business_phone') ?>" placeholder="e.g. 041 516 0013"><small>The number customers call. Shown in the header, the footer, the contact page and on quotes and invoices.</small></div>
     <div class="field"><label for="business_email">Business email</label><input id="business_email" name="business_email" type="email" value="<?= $g('business_email', CONTACT_EMAIL) ?>"></div>
     <div class="field"><label for="company_reg">Company registration no. (optional)</label><input id="company_reg" name="company_reg" value="<?= $g('company_reg') ?>"></div>
     <div class="field"><label for="vat_number">VAT number</label><input id="vat_number" name="vat_number" value="<?= $g('vat_number') ?>"><small>Leave blank if you are not VAT registered. New documents then get 0% VAT and say "Invoice" instead of "Tax invoice".</small></div>
@@ -93,7 +93,7 @@ adminHead('Settings', 'settings.php');
 
   <h2 style="margin-top:28px">Contact</h2>
   <div class="fgrid">
-    <div class="field"><label for="whatsapp_number">WhatsApp number</label><input id="whatsapp_number" name="whatsapp_number" inputmode="tel" value="<?= $g('whatsapp_number') ?>" placeholder="e.g. 082 123 4567"><small>Shows the green WhatsApp buttons. Leave blank to hide them.</small></div>
+    <div class="field"><label for="whatsapp_number">WhatsApp number</label><input id="whatsapp_number" name="whatsapp_number" inputmode="tel" value="<?= $g('whatsapp_number') ?>" placeholder="e.g. 082 123 4567"><small>Your WhatsApp cellphone number, e.g. 067 319 2682. It switches on the green WhatsApp button in the header, the floating WhatsApp button on every page, and the WhatsApp links on quotes and enquiries. Leave blank to hide them all.</small></div>
     <div class="field"><label for="contact_email">Enquiries go to this email</label><input id="contact_email" name="contact_email" type="email" value="<?= $g('contact_email', CONTACT_EMAIL) ?>"></div>
   </div>
 
