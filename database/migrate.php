@@ -6,7 +6,7 @@ declare(strict_types=1);
  * after a deploy, seeds the admin and the first catalogue.
  * No MySQL 8 reserved words as names (e.g. `condition` → `grade`).
  */
-const SCHEMA_VERSION = '2026-12-15.5';
+const SCHEMA_VERSION = '2026-12-15.6';
 
 /** The shop's own details, confirmed by the owner (Google Business Profile, Dec 2026). */
 const BUSINESS_ADDRESS = 'Woodpecker St, Cotswold, Gqeberha, 6045';
@@ -249,10 +249,15 @@ function columnExists(PDO $db, string $table, string $col): bool
 /** Brings databases created by earlier versions up to date (customer accounts, quote status "invoiced"). */
 function upgradeSchema(PDO $db): void
 {
-    // The landline is the number to call; the cell is for WhatsApp. Fix installs seeded with the cell in both,
-    // and write the landline in its dialling-code form so it reads the same everywhere on the site.
+    // The landline is the number to call; the cell is for WhatsApp. Fix installs seeded with the cell in
+    // both, replace the earlier 041 512 0013, and write the number in its dialling-code form so it reads
+    // the same everywhere on the site. Matched on digits only, so spacing in the saved value cannot miss it.
     try {
-        $db->exec("UPDATE app_settings SET v = '+27 41 516 0013' WHERE k = 'business_phone' AND v IN ('+27 67 319 2682', '+27673192682', '067 319 2682', '0673192682', '041 516 0013', '0415160013', '+27415160013', '27415160013')");
+        $db->exec("UPDATE app_settings SET v = '+27 41 516 0013' WHERE k = 'business_phone'
+                   AND REPLACE(REPLACE(REPLACE(v, ' ', ''), '-', ''), '(', '') IN (
+                       '+27673192682', '0673192682', '27673192682',
+                       '+27415160013', '0415160013', '27415160013', '415160013',
+                       '+27415120013', '0415120013', '27415120013', '415120013')");
     } catch (Throwable) {
     }
     // The site's address is info@engine-empire.co.za: fix settings saved with the earlier placeholder addresses.
