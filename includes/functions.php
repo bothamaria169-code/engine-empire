@@ -83,7 +83,7 @@ function business(): array
     return [
         'name'    => get_setting('business_name', APP_NAME),
         'address' => get_setting('business_address', ''),
-        'phone'   => get_setting('business_phone', get_setting('whatsapp_number', '')),
+        'phone'   => prettyPhone(get_setting('business_phone', get_setting('whatsapp_number', ''))),
         'email'   => get_setting('business_email', get_setting('contact_email', CONTACT_EMAIL)),
         'vat_no'  => get_setting('vat_number', ''),
         'reg_no'  => get_setting('company_reg', ''),
@@ -131,11 +131,16 @@ function whatsappNumber(): string
     return prettyPhone(get_setting('whatsapp_number'));
 }
 
-/** 0821234567, +27821234567 and 27821234567 all read back as "082 123 4567". */
+/**
+ * Tidies a South African number into the usual spacing, keeping the form it was
+ * saved in: "+27 41 516 0013" and "27415160013" read back as "+27 41 516 0013",
+ * while "0415160013" reads back as "041 516 0013".
+ */
 function prettyPhone(string $number): string
 {
     $d = preg_replace('/\D/', '', $number);
-    if (str_starts_with($d, '27') && strlen($d) === 11) $d = '0' . substr($d, 2);
+    $intl = str_starts_with($d, '27') && strlen($d) === 11;
+    if ($intl) return '+27 ' . substr($d, 2, 2) . ' ' . substr($d, 4, 3) . ' ' . substr($d, 7);
     if (strlen($d) === 10 && str_starts_with($d, '0')) return substr($d, 0, 3) . ' ' . substr($d, 3, 3) . ' ' . substr($d, 6);
     return trim($number);
 }

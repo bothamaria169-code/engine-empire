@@ -49,7 +49,8 @@ $items = array_map('productPublic', findProducts($filter, 8));
 $h1 = $make ? "{$make} {$L['noun']} for sale" : $L['h1'];
 
 $phone = get_setting('business_phone', get_setting('whatsapp_number', ''));
-$tel = preg_replace('/[^\d+]/', '', $phone);
+$tel = telHref($phone);
+$phone = prettyPhone($phone);
 $wa = whatsappLink("Hi, I saw your advert. I need a quote for {$aOne}" . ($make ? " ({$make})" : '') . '.');
 $canon = APP_URL . '/lp/' . $slug;
 
@@ -68,7 +69,7 @@ pageHead($make ? "{$make} " . ucwords($L['noun']) . ' for Sale | ' . APP_NAME : 
   <div class="top-in">
     <a class="brand" href="<?= e(APP_URL) ?>/"><?= brandMark() ?><span><?= e(APP_NAME) ?></span></a>
     <div class="top-actions">
-      <?php if ($phone): ?><a class="btn btn-ghost btn-sm" href="tel:<?= e($tel) ?>"><i class="fa-solid fa-phone"></i> <span><?= e($phone) ?></span></a><?php endif; ?>
+      <?php if ($phone): ?><a class="btn btn-ghost btn-sm" href="<?= e($tel) ?>"><i class="fa-solid fa-phone"></i> <span><?= e($phone) ?></span></a><?php endif; ?>
       <?php if ($wa): ?><a class="btn btn-wa btn-sm" href="<?= e($wa) ?>" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> <span>WhatsApp</span></a><?php endif; ?>
     </div>
   </div>
@@ -88,7 +89,7 @@ pageHead($make ? "{$make} " . ucwords($L['noun']) . ' for Sale | ' . APP_NAME : 
       </ul>
       <div class="hero-cta">
         <?php if ($wa): ?><a class="btn btn-wa btn-lg" href="<?= e($wa) ?>" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp us</a><?php endif; ?>
-        <?php if ($phone): ?><a class="btn btn-ghost btn-lg" href="tel:<?= e($tel) ?>"><i class="fa-solid fa-phone"></i> Call <?= e($phone) ?></a><?php endif; ?>
+        <?php if ($phone): ?><a class="btn btn-ghost btn-lg" href="<?= e($tel) ?>"><i class="fa-solid fa-phone"></i> Call <?= e($phone) ?></a><?php endif; ?>
       </div>
     </div>
     <form class="form glass lp-form" id="quote" data-enquiry novalidate>
@@ -148,7 +149,7 @@ pageHead($make ? "{$make} " . ucwords($L['noun']) . ' for Sale | ' . APP_NAME : 
 <?php waFloat("Hi, I saw your advert. I need a quote."); ?>
 
 <nav class="lp-bar" aria-label="Contact">
-  <?php if ($phone): ?><a href="tel:<?= e($tel) ?>"><i class="fa-solid fa-phone"></i> Call</a><?php endif; ?>
+  <?php if ($phone): ?><a href="<?= e($tel) ?>"><i class="fa-solid fa-phone"></i> Call</a><?php endif; ?>
   <?php if ($wa): ?><a class="wa" href="<?= e($wa) ?>" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a><?php endif; ?>
   <a class="q" href="#quote"><i class="fa-solid fa-file-invoice"></i> Quote</a>
 </nav>

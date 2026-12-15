@@ -34,7 +34,7 @@ siteHeader();
       <?php if ($wa): ?><a class="btn btn-wa btn-lg" href="<?= e($wa) ?>" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Speed it up on WhatsApp</a><?php endif; ?>
       <a class="btn btn-ghost btn-lg" href="<?= e(APP_URL) ?>/shop.php"><i class="fa-solid fa-gears"></i> Keep browsing</a>
     </p>
-    <?php if ($phone): ?><p style="margin-top:16px;color:var(--text-2)">Urgent? Call <a href="tel:<?= e(preg_replace('/[^\d+]/', '', $phone)) ?>"><?= e($phone) ?></a></p><?php endif; ?>
+    <?php if ($phone): ?><p style="margin-top:16px;color:var(--text-2)">Urgent? Call <a href="<?= e(telHref($phone)) ?>"><?= e(prettyPhone($phone)) ?></a></p><?php endif; ?>
   </div>
 </main>
 <?php if ($fire): ?>

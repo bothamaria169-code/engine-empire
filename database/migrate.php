@@ -249,9 +249,10 @@ function columnExists(PDO $db, string $table, string $col): bool
 /** Brings databases created by earlier versions up to date (customer accounts, quote status "invoiced"). */
 function upgradeSchema(PDO $db): void
 {
-    // The landline is the number to call; the cell is for WhatsApp. Fix installs seeded with the cell in both.
+    // The landline is the number to call; the cell is for WhatsApp. Fix installs seeded with the cell in both,
+    // and write the landline in its dialling-code form so it reads the same everywhere on the site.
     try {
-        $db->exec("UPDATE app_settings SET v = '041 516 0013' WHERE k = 'business_phone' AND v IN ('+27 67 319 2682', '+27673192682', '067 319 2682', '0673192682')");
+        $db->exec("UPDATE app_settings SET v = '+27 41 516 0013' WHERE k = 'business_phone' AND v IN ('+27 67 319 2682', '+27673192682', '067 319 2682', '0673192682', '041 516 0013', '0415160013', '+27415160013', '27415160013')");
     } catch (Throwable) {
     }
     // The site's address is info@engine-empire.co.za: fix settings saved with the earlier placeholder addresses.
@@ -317,7 +318,7 @@ function seedSettings(PDO $db): void
 {
     $ins = $db->prepare('INSERT IGNORE INTO app_settings (k, v) VALUES (?, ?)');
     foreach ([
-        'whatsapp_number' => '067 319 2682', 'business_phone' => '041 516 0013',
+        'whatsapp_number' => '067 319 2682', 'business_phone' => '+27 41 516 0013',
         'contact_email' => 'info@engine-empire.co.za', 'business_email' => 'info@engine-empire.co.za',
         'business_name' => 'Engine Empire', 'business_address' => BUSINESS_ADDRESS,
         'facebook_url' => FACEBOOK_URL,
