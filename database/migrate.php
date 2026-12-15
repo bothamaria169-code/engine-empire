@@ -6,7 +6,7 @@ declare(strict_types=1);
  * after a deploy, seeds the admin and the first catalogue.
  * No MySQL 8 reserved words as names (e.g. `condition` → `grade`).
  */
-const SCHEMA_VERSION = '2026-12-15.4';
+const SCHEMA_VERSION = '2026-12-15.5';
 
 /** The shop's own details, confirmed by the owner (Google Business Profile, Dec 2026). */
 const BUSINESS_ADDRESS = 'Woodpecker St, Cotswold, Gqeberha, 6045';
