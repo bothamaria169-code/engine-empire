@@ -6,7 +6,7 @@ declare(strict_types=1);
  * after a deploy, seeds the admin and the first catalogue.
  * No MySQL 8 reserved words as names (e.g. `condition` → `grade`).
  */
-const SCHEMA_VERSION = '2026-12-15.2';
+const SCHEMA_VERSION = '2026-12-15.3';
 
 function runMigrations(PDO $db): void
 {
@@ -211,9 +211,8 @@ function runMigrations(PDO $db): void
         upgradeSchema($db);
         seedAdmin($db);
         seedProducts($db);
-        seedSupplierStock($db);
-        applyCatalogueMarkup($db);
         seedSettings($db);
+        dropProductsWithoutPhotoOrPrice($db);
 
         $db->prepare("REPLACE INTO app_settings (k, v) VALUES ('schema_version', ?)")->execute([SCHEMA_VERSION]);
     } catch (Throwable $e) {
@@ -320,62 +319,21 @@ function seedSettings(PDO $db): void
 }
 
 /**
- * Second catalogue import (database/seed-products-2.json): engines, gearboxes, sub assemblies
- * and parts collected from our suppliers' public price lists, with their prices.
- * Adds only: a slug already in the table is skipped, and nothing is ever deleted or overwritten,
- * so products the owner added or edited by hand are left exactly as they are.
- */
-function seedSupplierStock(PDO $db): void
-{
-    if ($db->query("SELECT v FROM app_settings WHERE k = 'catalogue_import_2'")->fetchColumn()) return;
-    $file = __DIR__ . '/seed-products-2.json';
-    if (!is_file($file)) return;
-    $items = json_decode((string) file_get_contents($file), true) ?: [];
-    if (!$items) return;
-
-    $have = array_flip($db->query('SELECT slug FROM products')->fetchAll(PDO::FETCH_COLUMN));
-    $p = $db->prepare("INSERT IGNORE INTO products (slug, title, make, model, engine_code, capacity, fuel, category, grade, warranty, description, part_number, price, year_from, stock_status, stock_checked_at)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
-    $db->beginTransaction();
-    $added = 0;
-    foreach ($items as $it) {
-        if (isset($have[$it['slug']])) continue;
-        $p->execute([$it['slug'], $it['title'], $it['make'], $it['model'], $it['code'] ?? null, $it['cap'] ?? null, $it['fuel'] ?? null,
-                     $it['category'], $it['grade'] ?? null, $it['warranty'] ?? null, $it['desc'] ?? null, $it['part'] ?? null,
-                     $it['price'] ?? null, $it['year'] ?? null, $it['stock'] ?? 'available']);
-        $added += $p->rowCount();
-    }
-    $db->prepare("REPLACE INTO app_settings (k, v) VALUES ('catalogue_import_2', ?)")->execute([date('c') . ' (' . $added . ' added)']);
-    $db->commit();
-}
-
-/**
- * The supplier listings were imported at the price those sites show the public.
- * Engine Empire sells them 10% higher, so seed-products-2.json carries both figures:
- * "src_price" (what they listed) and "price" (ours).
+ * Every product in the shop must show a photo and a price.
+ * This clears out what does not, once, and then never runs again — so a product
+ * added in Admin → Products is never touched, however long its photo takes.
  *
- * A site that imported before the markup existed still holds the old figure, so this
- * lifts those rows once. It only touches a row whose price is still exactly the
- * imported one: anything the owner has repriced in Admin → Products is left alone.
+ * Enquiries that point at a removed product survive: the enquiry keeps its message
+ * and simply loses the link (ON DELETE SET NULL), and a quote keeps the wording
+ * that was saved onto its line.
  */
-function applyCatalogueMarkup(PDO $db): void
+function dropProductsWithoutPhotoOrPrice(PDO $db): void
 {
-    if ($db->query("SELECT v FROM app_settings WHERE k = 'catalogue_markup_1'")->fetchColumn()) return;
-    $file = __DIR__ . '/seed-products-2.json';
-    if (!is_file($file)) return;
-    $items = json_decode((string) file_get_contents($file), true) ?: [];
-    if (!$items) return;
-
-    $up = $db->prepare('UPDATE products SET price = ? WHERE slug = ? AND price = ?');
+    if ($db->query("SELECT v FROM app_settings WHERE k = 'catalogue_photo_price_sweep'")->fetchColumn()) return;
     $db->beginTransaction();
-    $lifted = 0;
-    foreach ($items as $it) {
-        $src = (float) ($it['src_price'] ?? 0);
-        $new = (float) ($it['price'] ?? 0);
-        if ($src <= 0 || $new <= $src) continue;
-        $up->execute([$new, $it['slug'], $src]);
-        $lifted += $up->rowCount();
-    }
-    $db->prepare("REPLACE INTO app_settings (k, v) VALUES ('catalogue_markup_1', ?)")->execute([date('c') . ' (' . $lifted . ' repriced)']);
+    $gone = $db->exec("DELETE p FROM products p
+                       WHERE p.price IS NULL OR p.price <= 0
+                          OR NOT EXISTS (SELECT 1 FROM product_media m WHERE m.product_id = p.id AND m.media_kind = 'image')");
+    $db->prepare("REPLACE INTO app_settings (k, v) VALUES ('catalogue_photo_price_sweep', ?)")->execute([date('c') . ' (' . (int) $gone . ' removed)']);
     $db->commit();
 }

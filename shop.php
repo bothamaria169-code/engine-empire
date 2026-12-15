@@ -29,7 +29,8 @@ pageHead($title, 'Browse tested engines, gearboxes and car parts in stock. Reque
 siteHeader('shop.php');
 ?>
 <main id="main" class="page">
-  <div class="page-head"><h1><?= e($heading) ?></h1><p><?= $total ?> in stock. Prices marked "Get a quote" are confirmed after we check fitment.</p></div>
+  <?php $anyAsk = (bool) array_filter($items, fn($i) => !$i['hasPrice']); ?>
+  <div class="page-head"><h1><?= e($heading) ?></h1><p><?= $total ?> in stock<?= $anyAsk ? '. Prices marked "Get a quote" are confirmed after we check fitment' : ', every one with a photo and a price' ?>.</p></div>
   <div class="shop">
     <form class="filters glass" method="get" action="<?= e(APP_URL) ?>/shop.php" role="search">
       <h2>Filter</h2>
