@@ -19,8 +19,7 @@ $faq = [
 ];
 
 $faqSchema = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(fn($f) => ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]], $faq)];
-$orgSchema = ['@context' => 'https://schema.org', '@type' => 'AutoPartsStore', 'name' => APP_NAME, 'url' => APP_URL . '/', 'image' => APP_URL . '/assets/img/og.png',
-    'areaServed' => 'South Africa', 'priceRange' => 'RR', 'telephone' => $phone ?: null, 'email' => get_setting('contact_email', CONTACT_EMAIL)];
+$orgSchema = shopSchema();
 
 pageHead(APP_NAME . ' — Engines, Gearboxes & Car Parts | South Africa',
     'Buy tested petrol and diesel engines, gearboxes and car parts with warranty. Fast quotes and delivery across South Africa.',

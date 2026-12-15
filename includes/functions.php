@@ -140,6 +140,62 @@ function prettyPhone(string $number): string
     return trim($number);
 }
 
+/**
+ * schema.org for the shop itself: what Google reads to tie the name, address,
+ * phone and Facebook page to one business. Address lines come from the single
+ * Address box in Admin → Settings, so it is parsed rather than re-typed.
+ */
+function shopSchema(): array
+{
+    $phone = get_setting('business_phone', get_setting('whatsapp_number', ''));
+    $schema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'AutoPartsStore',
+        'name' => get_setting('business_name', APP_NAME),
+        'url' => APP_URL . '/',
+        'image' => APP_URL . '/assets/img/og.png',
+        'areaServed' => 'South Africa',
+        'priceRange' => 'RR',
+        'email' => get_setting('contact_email', CONTACT_EMAIL),
+    ];
+    if ($phone) $schema['telephone'] = $phone;
+    if ($addr = postalAddress()) $schema['address'] = $addr;
+    if ($fb = facebookUrl()) $schema['sameAs'] = [$fb];
+    return $schema;
+}
+
+/**
+ * The Address box as a schema.org PostalAddress.
+ * "Woodpecker St, Cotswold, Gqeberha, 6045" → street, suburb, city, postal code.
+ * Anything that does not split that way still goes out whole, so the address is never lost.
+ */
+function postalAddress(): ?array
+{
+    $raw = trim(preg_replace('/\s+/', ' ', str_replace(["\r", "\n"], ', ', get_setting('business_address', ''))));
+    if ($raw === '') return null;
+    $bits = array_values(array_filter(array_map('trim', explode(',', $raw)), fn($b) => $b !== ''));
+    $addr = ['@type' => 'PostalAddress', 'addressCountry' => 'ZA', 'streetAddress' => $raw];
+    $last = end($bits);
+    if ($last !== false && preg_match('/^\d{4}$/', $last)) {
+        $addr['postalCode'] = $last;
+        array_pop($bits);
+    }
+    if (count($bits) >= 2) {
+        $addr['addressLocality'] = array_pop($bits);
+        $addr['streetAddress'] = implode(', ', $bits);
+    }
+    return $addr;
+}
+
+/** The Facebook page from Admin → Settings, only when it really is a Facebook link. */
+function facebookUrl(): string
+{
+    $u = trim(get_setting('facebook_url'));
+    if ($u === '' || !filter_var($u, FILTER_VALIDATE_URL)) return '';
+    $host = strtolower((string) parse_url($u, PHP_URL_HOST));
+    return ($host === 'facebook.com' || str_ends_with($host, '.facebook.com')) ? $u : '';
+}
+
 /** tel: href for a number typed in any format. */
 function telHref(string $number): string
 {

@@ -135,6 +135,7 @@ function siteFooter(): void
     $phone = get_setting('business_phone', get_setting('whatsapp_number', ''));
     $addr = get_setting('business_address', '');
     $wa = whatsappLink('Hi, I need a quote.');
+    $fb = facebookUrl();
     ?>
 <footer class="foot-main">
   <div class="wrap">
@@ -150,7 +151,8 @@ function siteFooter(): void
         <?php if ($phone): ?><li><i class="fa-solid fa-phone"></i> <a href="<?= e(telHref($phone)) ?>"><?= e(prettyPhone($phone)) ?></a></li><?php endif; ?>
         <?php if ($wa && ($waNo = whatsappNumber())): ?><li><i class="fa-brands fa-whatsapp"></i> <a href="<?= e($wa) ?>" target="_blank" rel="noopener"><?= e($waNo) ?> (WhatsApp)</a></li><?php endif; ?>
         <li><i class="fa-solid fa-envelope"></i> <a href="mailto:<?= e($mail) ?>"><?= e($mail) ?></a></li>
-        <?php if ($addr): ?><li><i class="fa-solid fa-location-dot"></i> <?= e($addr) ?></li><?php endif; ?></ul></div>
+        <?php if ($addr): ?><li><i class="fa-solid fa-location-dot"></i> <?= e($addr) ?></li><?php endif; ?>
+        <?php if ($fb): ?><li><i class="fa-brands fa-facebook"></i> <a href="<?= e($fb) ?>" target="_blank" rel="noopener">Follow us on Facebook</a></li><?php endif; ?></ul></div>
     </div>
     <div class="foot-bar"><span>© <?= date('Y') ?> <?= e(APP_NAME) ?>. All rights reserved.</span><span>Prices exclude delivery unless quoted. Stock changes daily.</span></div>
   </div>

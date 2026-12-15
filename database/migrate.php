@@ -6,7 +6,11 @@ declare(strict_types=1);
  * after a deploy, seeds the admin and the first catalogue.
  * No MySQL 8 reserved words as names (e.g. `condition` → `grade`).
  */
-const SCHEMA_VERSION = '2026-12-15.3';
+const SCHEMA_VERSION = '2026-12-15.4';
+
+/** The shop's own details, confirmed by the owner (Google Business Profile, Dec 2026). */
+const BUSINESS_ADDRESS = 'Woodpecker St, Cotswold, Gqeberha, 6045';
+const FACEBOOK_URL = 'https://www.facebook.com/people/Engine-Empire/61596961803536/';
 
 function runMigrations(PDO $db): void
 {
@@ -213,6 +217,7 @@ function runMigrations(PDO $db): void
         seedProducts($db);
         seedSettings($db);
         dropProductsWithoutPhotoOrPrice($db);
+        setShopDetails($db);
 
         $db->prepare("REPLACE INTO app_settings (k, v) VALUES ('schema_version', ?)")->execute([SCHEMA_VERSION]);
     } catch (Throwable $e) {
@@ -314,7 +319,8 @@ function seedSettings(PDO $db): void
     foreach ([
         'whatsapp_number' => '067 319 2682', 'business_phone' => '041 516 0013',
         'contact_email' => 'info@engine-empire.co.za', 'business_email' => 'info@engine-empire.co.za',
-        'business_name' => 'Engine Empire', 'business_address' => '1 Woodpecker Street, Cotswold, Gqeberha, 6045',
+        'business_name' => 'Engine Empire', 'business_address' => BUSINESS_ADDRESS,
+        'facebook_url' => FACEBOOK_URL,
     ] as $k => $v) $ins->execute([$k, $v]);
 }
 
@@ -336,4 +342,20 @@ function dropProductsWithoutPhotoOrPrice(PDO $db): void
                           OR NOT EXISTS (SELECT 1 FROM product_media m WHERE m.product_id = p.id AND m.media_kind = 'image')");
     $db->prepare("REPLACE INTO app_settings (k, v) VALUES ('catalogue_photo_price_sweep', ?)")->execute([date('c') . ' (' . (int) $gone . ' removed)']);
     $db->commit();
+}
+
+/**
+ * The shop address and the Facebook page, put in once.
+ *
+ * seedSettings() only fills a blank, and sites are already carrying the old
+ * "12 Example Street" placeholder, so this writes both over whatever is there —
+ * but once only, so anything the owner types in Admin → Settings afterwards stands.
+ */
+function setShopDetails(PDO $db): void
+{
+    if ($db->query("SELECT v FROM app_settings WHERE k = 'shop_details_set'")->fetchColumn()) return;
+    $set = $db->prepare('REPLACE INTO app_settings (k, v) VALUES (?, ?)');
+    $set->execute(['business_address', BUSINESS_ADDRESS]);
+    $set->execute(['facebook_url', FACEBOOK_URL]);
+    $set->execute(['shop_details_set', date('c')]);
 }

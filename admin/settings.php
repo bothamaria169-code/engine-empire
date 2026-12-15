@@ -4,7 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/_shell.php';
 require_once dirname(__DIR__) . '/includes/ai.php';
 
-const PLAIN = ['whatsapp_number', 'contact_email', 'business_name', 'business_address', 'business_phone', 'business_email', 'vat_number', 'company_reg', 'vat_rate',
+const PLAIN = ['whatsapp_number', 'facebook_url', 'contact_email', 'business_name', 'business_address', 'business_phone', 'business_email', 'vat_number', 'company_reg', 'vat_rate',
     'bank_name', 'bank_account_name', 'bank_account_no', 'bank_account_type', 'bank_branch_code', 'quote_prefix', 'invoice_prefix', 'quote_validity_days', 'payment_terms_days',
     'quote_terms', 'invoice_terms', 'smtp_host', 'smtp_port', 'smtp_user', 'groq_model', 'ai_monthly_limit', 'ga4_id', 'meta_pixel_id', 'google_site_verification',
     'google_ads_id', 'ads_label_lead', 'ads_label_whatsapp', 'ads_label_call', 'ads_lead_value'];
@@ -94,6 +94,7 @@ adminHead('Settings', 'settings.php');
   <h2 style="margin-top:28px">Contact</h2>
   <div class="fgrid">
     <div class="field"><label for="whatsapp_number">WhatsApp number</label><input id="whatsapp_number" name="whatsapp_number" inputmode="tel" value="<?= $g('whatsapp_number') ?>" placeholder="e.g. 082 123 4567"><small>Your WhatsApp cellphone number, e.g. 067 319 2682. It switches on the green WhatsApp button in the header, the floating WhatsApp button on every page, and the WhatsApp links on quotes and enquiries. Leave blank to hide them all.</small></div>
+    <div class="field"><label for="facebook_url">Facebook page</label><input id="facebook_url" name="facebook_url" type="url" value="<?= $g('facebook_url') ?>" placeholder="https://www.facebook.com/..."><small>The full link to your page. It shows in the footer and on the contact page, and tells Google the page belongs to this business. Leave blank to hide it.</small></div>
     <div class="field"><label for="contact_email">Enquiries go to this email</label><input id="contact_email" name="contact_email" type="email" value="<?= $g('contact_email', CONTACT_EMAIL) ?>"></div>
   </div>
 
