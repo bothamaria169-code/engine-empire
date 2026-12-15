@@ -6,3 +6,5 @@ deployment:
     - /bin/cp *.php robots.txt .htaccess .user.ini $DEPLOYPATH
     - /bin/mkdir -p ${DEPLOYPATH}uploads/products
     - /bin/cp uploads/.htaccess ${DEPLOYPATH}uploads/.htaccess
+    # Withdrawn supplier import: the deploy copies files but never removes them.
+    - /bin/rm -f ${DEPLOYPATH}database/seed-products-2.json
